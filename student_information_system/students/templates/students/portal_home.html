@@ -1,0 +1,86 @@
+{% extends 'students/base.html' %}
+
+{% block body_class %}portal-home-page{% endblock %}
+{% block brand_name %}JSC{% endblock %}
+{% block header_note %}Portal{% endblock %}
+{% block exit_link %}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 portal-home">
+    <section class="portal-intro">
+        <div class="portal-intro-copy">
+            <span class="portal-eyebrow"><span class="portal-status-dot" aria-hidden="true"></span> JSC · INFORMATION SYSTEMS</span>
+            <h1>Everything you need,<br><span>in one place.</span></h1>
+            <p class="page-description">Choose a workspace to manage records, review details, and keep your information up to date.</p>
+        </div>
+        <div class="portal-orbit" aria-hidden="true"><span class="orbit-ring orbit-ring-one"></span><span class="orbit-ring orbit-ring-two"></span><span class="orbit-center">JSC</span><span class="orbit-spark orbit-spark-one">✦</span><span class="orbit-spark orbit-spark-two">✧</span></div>
+    </section>
+
+    <section class="portal-options" aria-label="Choose a management system">
+        <article class="portal-option portal-option-students">
+            <div class="portal-card-top"><span class="portal-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="12" cy="10" r="4"></circle><path d="M4.5 26a7.5 7.5 0 0 1 15 0M21 7a4 4 0 0 1 0 7.7M22 19a7 7 0 0 1 5.5 6.8"></path></svg></span><span class="portal-card-index">01 / 02</span></div>
+            <div class="portal-card-copy"><span class="portal-card-label">ACADEMIC DIRECTORY</span><h2>Students</h2><p>Manage student profiles, courses, and year-level details.</p></div>
+            <a class="btn btn-primary portal-button" href="{% url 'student_list' %}"><span>Open student records</span><span class="portal-arrow" aria-hidden="true">↗</span></a>
+        </article>
+        <article class="portal-option portal-option-teachers">
+            <div class="portal-card-top"><span class="portal-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="6" width="22" height="20" rx="4"></rect><circle cx="13" cy="14" r="3"></circle><path d="M8.5 22a4.5 4.5 0 0 1 9 0M20 12h3M20 16h3M20 20h3"></path></svg></span><span class="portal-card-index">02 / 02</span></div>
+            <div class="portal-card-copy"><span class="portal-card-label">FACULTY DIRECTORY</span><h2>Teachers</h2><p>Keep faculty profiles, departments, and contact details organized.</p></div>
+            <a class="btn btn-primary portal-button" href="{% url 'teacher_list' %}"><span>Open teacher records</span><span class="portal-arrow" aria-hidden="true">↗</span></a>
+        </article>
+    </section>
+    <footer class="portal-footnote"><span class="portal-footnote-line" aria-hidden="true"></span><span>One connected space for your school community</span><span class="portal-footnote-line" aria-hidden="true"></span></footer>
+</div>
+<style>
+    .portal-home-page {
+        --maroon: #4a0d25;
+        --maroon-dark: #2e0717;
+        --maroon-soft: #76233f;
+        --ink: #2f101c;
+        --muted: #755c66;
+        background: radial-gradient(ellipse at 12% 8%, #7b2945 0, transparent 36rem), radial-gradient(ellipse at 92% 72%, #54152f 0, transparent 32rem), linear-gradient(140deg, #240611, #3d0b20 58%, #290815) !important;
+        background-attachment: fixed !important;
+    }
+    .portal-home-page .brand-mark { display: none; }
+    .portal-home-page main { display: flex; flex: 1; align-items: center; }
+    .portal-home { width: min(100%, 1080px); max-width: 1080px; margin-inline: auto; padding-top: clamp(1.5rem, 5vh, 3rem); padding-bottom: 2rem; }
+    .portal-intro { position: relative; display: flex; min-height: 230px; align-items: center; justify-content: space-between; gap: 2rem; margin-bottom: 2.2rem; padding: 1rem 2rem; overflow: hidden; border: 1px solid rgb(255 255 255 / 18%); border-radius: 1.5rem; background: linear-gradient(115deg, rgb(74 13 37 / 84%), rgb(48 7 23 / 70%)); box-shadow: 0 22px 50px rgb(12 2 7 / 25%), inset 0 1px rgb(255 255 255 / 15%); backdrop-filter: blur(18px); }
+    .portal-intro-copy { position: relative; z-index: 1; max-width: 610px; }
+    .portal-eyebrow, .portal-card-label { display: inline-flex; align-items: center; gap: .5rem; color: var(--maroon-soft); font-size: .68rem; font-weight: 800; letter-spacing: .14em; }
+    .portal-intro .portal-eyebrow { color: #e4b9c7; }
+    .portal-status-dot { width: .48rem; height: .48rem; border-radius: 50%; background: #e2a5b8; box-shadow: 0 0 0 4px rgb(255 255 255 / 12%); }
+    .portal-intro h1 { margin: .75rem 0 0; color: #fff8fa; font-size: clamp(2.15rem, 5vw, 3.6rem); font-weight: 800; line-height: 1.02; letter-spacing: -.065em; }
+    .portal-intro h1 span { color: #e7b8c7; }
+    .portal-intro .page-description { max-width: 34rem; margin: .8rem 0 0; color: #e3cbd3; font-size: 1rem; line-height: 1.6; }
+    .portal-orbit { position: relative; width: 190px; height: 190px; flex: 0 0 190px; margin-right: 3rem; }
+    .orbit-ring { position: absolute; inset: 12px; border: 1px solid rgb(255 232 239 / 24%); border-radius: 50%; }
+    .orbit-ring-one { transform: rotate(-25deg) scaleX(.72); }
+    .orbit-ring-two { transform: rotate(48deg) scaleX(.72); }
+    .orbit-center { position: absolute; inset: 52px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 36%); border-radius: 50%; background: linear-gradient(145deg, rgb(255 255 255 / 20%), rgb(255 226 235 / 8%)); box-shadow: 0 12px 30px rgb(12 2 7 / 22%), inset 0 1px rgb(255 255 255 / 35%); color: #fff5f8; font-size: 1.25rem; font-weight: 850; letter-spacing: .12em; }
+    .orbit-spark { position: absolute; color: #edb9ca; }
+    .orbit-spark-one { top: 19px; right: 32px; font-size: 1.2rem; }
+    .orbit-spark-two { bottom: 28px; left: 20px; font-size: 1.35rem; }
+    .portal-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+    .portal-option { position: relative; display: flex; min-height: 285px; flex-direction: column; align-items: stretch; justify-content: space-between; padding: 1.5rem; overflow: hidden; border-radius: 1.2rem; text-align: left; transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+    .portal-option::after { position: absolute; right: -54px; bottom: 25px; width: 170px; height: 170px; border: 1px solid rgb(183 74 107 / 9%); border-radius: 50%; content: ""; pointer-events: none; }
+    .portal-option:hover { transform: translateY(-5px); }
+    .portal-card-top { display: flex; align-items: center; justify-content: space-between; }
+    .portal-icon { display: grid; width: 3.4rem; height: 3.4rem; place-items: center; border: 1px solid rgb(255 255 255 / 90%); border-radius: 1.05rem; background: linear-gradient(145deg, #fff, #f2dce3); box-shadow: 0 8px 22px rgb(63 9 30 / 16%); color: var(--maroon); }
+    .portal-icon svg { width: 1.8rem; height: 1.8rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.65; }
+    .portal-card-index { color: rgb(117 93 106 / 68%); font-size: .68rem; font-weight: 750; letter-spacing: .12em; }
+    .portal-card-copy { margin: 1.35rem 0 1.2rem; }
+    .portal-card-label { font-size: .62rem; }
+    .portal-option h2 { margin: .38rem 0 0; color: var(--ink); font-size: 1.8rem; font-weight: 800; letter-spacing: -.045em; }
+    .portal-option > .portal-card-copy p { max-width: 25rem; margin: .45rem 0 0; color: var(--muted); font-size: .94rem; line-height: 1.55; }
+    .portal-button { position: relative; z-index: 1; display: flex; width: 100%; align-items: center; justify-content: space-between; margin: 0; padding: .76rem 1rem; border-radius: .75rem; font-size: .87rem; }
+    .portal-arrow { font-size: 1.15rem; transition: transform .2s ease; }
+    .portal-button:hover .portal-arrow { transform: translate(2px, -2px); }
+    .portal-button:focus-visible { outline: 3px solid rgb(183 74 107 / 45%); outline-offset: 3px; }
+    .portal-footnote { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 1.5rem auto 0; color: var(--muted); font-size: .77rem; }
+    .portal-footnote-line { width: clamp(18px, 5vw, 58px); height: 1px; background: rgb(128 35 67 / 18%); }
+    .portal-footnote { color: #e0c3ce; }
+    .portal-footnote-line { background: rgb(255 255 255 / 24%); }
+    @media (max-width: 700px) { .portal-home-page main { align-items: flex-start; } .portal-home { padding-top: 2rem; } .portal-intro { min-height: 0; padding: 1.5rem; } .portal-orbit { width: 130px; height: 130px; flex-basis: 130px; margin-right: 0; } .orbit-center { inset: 37px; font-size: 1rem; } .portal-option { min-height: 270px; padding: 1.25rem; } }
+    @media (max-width: 575.98px) { .portal-home { padding-right: .75rem; padding-left: .75rem; } .portal-intro { min-height: 0; margin-bottom: 1.25rem; padding: 1.4rem 1.2rem; } .portal-intro h1 { font-size: clamp(2rem, 9vw, 2.7rem); } .portal-intro .page-description { font-size: .92rem; } .portal-orbit { display: none; } .portal-options { grid-template-columns: 1fr; gap: .9rem; } .portal-option { min-height: 245px; } .portal-footnote { gap: .5rem; font-size: .68rem; } }
+    @media (prefers-reduced-motion: reduce) { .portal-option, .portal-arrow { transition: none; } }
+</style>
+{% endblock %}

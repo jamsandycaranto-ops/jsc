@@ -1,0 +1,197 @@
+{% extends 'students/base.html' %}
+
+{% block body_class %}student-list-page{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">STUDENT DIRECTORY</p>
+            <h1>Student Records</h1>
+            <p class="page-description">A clear overview of your student information.</p>
+        </div>
+        <a href="{% url 'student_create' %}" class="btn btn-primary add-student-button">
+            <span aria-hidden="true">+</span> Add Student
+        </a>
+    </section>
+
+    <section class="summary-grid" aria-label="Student summary">
+        <article class="summary-card">
+            <div class="summary-card-top">
+                <span>Total Students</span>
+                <span class="summary-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 20a5.5 5.5 0 0 1 11 0"></path><path d="M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"></path></svg>
+                </span>
+            </div>
+            <strong>{{ total_students }}</strong>
+            <p>Student records represented</p>
+        </article>
+        <article class="summary-card">
+            <div class="summary-card-top">
+                <span>Courses</span>
+                <span class="summary-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"></path><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8"></path></svg>
+                </span>
+            </div>
+            <strong>{{ total_courses }}</strong>
+            <p>Courses represented</p>
+        </article>
+        <article class="summary-card">
+            <div class="summary-card-top">
+                <span>Year Levels</span>
+                <span class="summary-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"></rect><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h2M14 14h2M8 17h2"></path></svg>
+                </span>
+            </div>
+            <strong>{{ total_year_levels }}</strong>
+            <p>Year levels represented</p>
+        </article>
+    </section>
+
+    <form method="get" class="filter-panel">
+        <div class="filter-search">
+            <label class="visually-hidden" for="student-search">Search students</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input id="student-search" type="search" name="q" class="form-control"
+                   placeholder="Search name or student ID"
+                   value="{{ search_query }}">
+        </div>
+        <div class="filter-select">
+            <label class="visually-hidden" for="course-filter">Filter by course</label>
+            <select id="course-filter" name="course" class="form-select">
+                <option value="">All courses</option>
+                {% for course in courses %}
+                    <option value="{{ course }}" {% if course_filter == course %}selected{% endif %}>
+                        {{ course }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-select">
+            <label class="visually-hidden" for="year-level-filter">Filter by year level</label>
+            <select id="year-level-filter" name="year_level" class="form-select">
+                <option value="">All year levels</option>
+                {% for level in "1234" %}
+                    <option value="{{ level }}" {% if year_level_filter == level %}selected{% endif %}>
+                        Year {{ level }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7z"></path></svg>
+                Filter
+            </button>
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+
+    <section class="records-panel student-records-panel">
+        <div class="records-heading">
+            <div>
+                <h2>STUDENT LIST</h2>
+                <p>{{ result_count }} student{{ result_count|pluralize }} found</p>
+            </div>
+            {% if students.paginator.num_pages > 1 %}
+                <span class="page-status">Page {{ students.number }} of {{ students.paginator.num_pages }}</span>
+            {% endif %}
+        </div>
+
+        <div class="student-card-grid">
+            {% for student in students %}
+            <article class="student-record-card">
+                <div class="record-card-main">
+                    <span class="record-avatar" aria-hidden="true">{{ student.first_name|first|upper }}{{ student.last_name|first|upper }}</span>
+                    <div class="record-identity"><span class="record-overline">STUDENT ID {{ student.student_id }}</span><h3>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</h3><a href="mailto:{{ student.email }}">{{ student.email }}</a></div>
+                    <div class="record-status">YEAR {{ student.year_level }}</div>
+                </div>
+                <div class="record-card-meta"><span><small>COURSE</small>{{ student.course }}</span><span><small>AGE</small>{{ student.age }}</span><span><small>YEAR LEVEL</small>{{ student.year_level }}</span></div>
+                <div class="record-card-actions"><a href="{% url 'student_update' student.pk %}" class="btn btn-warning btn-sm">Edit record</a><a href="{% url 'student_delete' student.pk %}" class="btn btn-danger btn-sm">Delete</a></div>
+            </article>
+            {% empty %}<div class="student-empty-state">No students match these filters. Try a different search or clear the filters.</div>{% endfor %}
+        </div>
+    </section>
+
+    {% if students.paginator.num_pages > 1 %}
+    <nav aria-label="Student list pages">
+        <ul class="pagination justify-content-center">
+            <li class="page-item {% if not students.has_previous %}disabled{% endif %}">
+                {% if students.has_previous %}
+                    <a class="page-link" href="{% querystring page=1 %}">First</a>
+                {% else %}
+                    <span class="page-link">First</span>
+                {% endif %}
+            </li>
+            <li class="page-item {% if not students.has_previous %}disabled{% endif %}">
+                {% if students.has_previous %}
+                    <a class="page-link" href="{% querystring page=students.previous_page_number %}">Previous</a>
+                {% else %}
+                    <span class="page-link">Previous</span>
+                {% endif %}
+            </li>
+            {% for page_number in students.paginator.page_range %}
+                <li class="page-item {% if students.number == page_number %}active{% endif %}">
+                    <a class="page-link" href="{% querystring page=page_number %}">{{ page_number }}</a>
+                </li>
+            {% endfor %}
+            <li class="page-item {% if not students.has_next %}disabled{% endif %}">
+                {% if students.has_next %}
+                    <a class="page-link" href="{% querystring page=students.next_page_number %}">Next</a>
+                {% else %}
+                    <span class="page-link">Next</span>
+                {% endif %}
+            </li>
+            <li class="page-item {% if not students.has_next %}disabled{% endif %}">
+                {% if students.has_next %}
+                    <a class="page-link" href="{% querystring page=students.paginator.num_pages %}">Last</a>
+                {% else %}
+                    <span class="page-link">Last</span>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+<style>
+    .student-list-page { --list-maroon: #3d091d; --list-accent: #8d2949; background: radial-gradient(ellipse at 8% 4%, #67213b 0, transparent 34rem), radial-gradient(ellipse at 95% 60%, #4d132d 0, transparent 30rem), linear-gradient(145deg, #210611, #35091c 58%, #260713) !important; background-attachment: fixed !important; }
+    .student-list-page main > .container { width: calc(100% - 2rem); max-width: 1260px; margin-right: auto; margin-left: auto; padding-top: 1rem; }
+    .student-list-page .page-heading h1 { color: #fff8fa !important; }
+    .student-list-page .page-description { color: #dfc1cc; }
+    .student-list-page .eyebrow { color: #e4aabd !important; }
+    .student-list-page .summary-grid { gap: .8rem; margin: 1.5rem 0; }
+    .student-list-page .summary-card { min-height: 118px; border: 1px solid rgb(255 255 255 / 16%) !important; border-top: 2px solid #bd6a84 !important; border-radius: 1rem; background: linear-gradient(145deg, rgb(91 20 47 / 76%), rgb(53 10 29 / 76%)) !important; box-shadow: 0 14px 34px rgb(10 2 6 / 18%), inset 0 1px rgb(255 255 255 / 10%) !important; backdrop-filter: blur(16px); }
+    .student-list-page .summary-card-top, .student-list-page .summary-card p { color: #dfc1cc !important; }
+    .student-list-page .summary-card strong { color: #fff !important; font-size: 1.9rem; }
+    .student-list-page .summary-icon { background: rgb(255 255 255 / 12%) !important; color: #f4cfda !important; }
+    .student-list-page .filter-panel { grid-template-columns: minmax(240px, 1.6fr) minmax(150px, .8fr) minmax(150px, .8fr) auto; gap: .7rem; padding: 1rem !important; border: 1px solid rgb(255 255 255 / 18%) !important; border-radius: 1rem !important; background: rgb(70 13 35 / 72%) !important; box-shadow: 0 14px 34px rgb(10 2 6 / 18%) !important; backdrop-filter: blur(18px); }
+    .student-list-page .filter-panel .form-control, .student-list-page .filter-panel .form-select { background: rgb(255 255 255 / 94%) !important; }
+    .student-list-page .records-panel { overflow: visible; border: 0; background: transparent !important; box-shadow: none !important; backdrop-filter: none; }
+    .student-list-page .records-heading { padding: .5rem .2rem 1rem; background: transparent !important; }
+    .student-list-page .records-heading h2 { color: #fff !important; font-size: 1.2rem; letter-spacing: .01em; }
+    .student-list-page .records-heading p, .student-list-page .page-status { color: #dfc1cc; }
+    .student-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+    .student-record-card { min-width: 0; padding: 1.1rem; border: 1px solid rgb(255 255 255 / 75%); border-radius: 1rem; background: rgb(255 255 255 / 84%); box-shadow: 0 14px 34px rgb(10 2 6 / 15%), inset 0 1px #fff; backdrop-filter: blur(16px); transition: transform .18s ease, box-shadow .18s ease; }
+    .student-record-card:hover { transform: translateY(-3px); box-shadow: 0 20px 42px rgb(10 2 6 / 22%), inset 0 1px #fff; }
+    .record-card-main { display: flex; min-width: 0; align-items: center; gap: .8rem; }
+    .record-avatar { display: grid; width: 2.8rem; height: 2.8rem; flex: 0 0 2.8rem; place-items: center; border: 1px solid rgb(255 255 255 / 90%); border-radius: .9rem; background: linear-gradient(145deg, #f4e4ea, #e5c7d2); color: #4a0d25; font-size: .82rem; font-weight: 800; }
+    .record-identity { min-width: 0; flex: 1; }
+    .record-overline { color: #8d2949; font-size: .62rem; font-weight: 800; letter-spacing: .1em; }
+    .record-identity h3 { overflow: hidden; margin: .18rem 0 .1rem; color: #32101e; font-size: 1.03rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .record-identity a { display: block; overflow: hidden; color: #755c66; font-size: .78rem; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+    .record-identity a:hover { color: #4a0d25; text-decoration: underline; }
+    .record-status { flex: 0 0 auto; padding: .35rem .5rem; border: 1px solid rgb(141 41 73 / 15%); border-radius: 999px; background: #f8edf1; color: #64203a; font-size: .6rem; font-weight: 800; letter-spacing: .06em; }
+    .record-card-meta { display: grid; grid-template-columns: 1.5fr .55fr .8fr; gap: .6rem; margin: 1rem 0; padding: .8rem 0; border-top: 1px solid rgb(74 13 37 / 9%); border-bottom: 1px solid rgb(74 13 37 / 9%); color: #351321; font-size: .8rem; font-weight: 650; }
+    .record-card-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .record-card-meta small { display: block; margin-bottom: .25rem; color: #8a6b77; font-size: .57rem; font-weight: 750; letter-spacing: .1em; }
+    .record-card-actions { display: flex; justify-content: flex-end; gap: .45rem; }
+    .record-card-actions .btn { padding: .35rem .65rem; }
+    .student-empty-state { grid-column: 1 / -1; padding: 2.5rem 1.25rem; border: 1px dashed rgb(255 255 255 / 35%); border-radius: 1rem; color: #f5e6eb; text-align: center; }
+    .student-list-page .pagination { margin-top: 1.2rem; }
+    .student-list-page .page-link { border-color: rgb(255 255 255 / 18%) !important; background: rgb(255 255 255 / 12%); color: #fff !important; }
+    .student-list-page .page-link:hover, .student-list-page .page-item.active .page-link { background: #641a37 !important; }
+    @media (max-width: 850px) { .student-list-page .filter-panel { grid-template-columns: 1fr 1fr; } .student-list-page .filter-search { grid-column: 1 / -1; } .student-list-page .filter-actions { grid-column: 1 / -1; } .student-card-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 575.98px) { .student-list-page main > .container { width: calc(100% - 1.25rem); padding-top: .5rem; } .student-list-page .filter-panel { grid-template-columns: 1fr; } .student-list-page .filter-search, .student-list-page .filter-actions { grid-column: auto; } .student-list-page .page-heading { gap: .5rem; } .student-list-page .add-student-button { align-self: stretch; text-align: center; } .student-record-card { padding: .9rem; } .record-status { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .student-record-card { transition: none; } }
+</style>
+{% endblock %}

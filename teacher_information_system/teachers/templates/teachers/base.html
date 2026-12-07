@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --maroon: #5b1026;
+            --maroon-dark: #3f0b1b;
+            --maroon-soft: #7a2942;
+            --pink: #f8e9ee;
+            --pink-light: #fff8fa;
+            --ink: #34232a;
+            --muted: #806d74;
+            --line: #ead9df;
+            --paper: #ffffff;
+            --canvas: #fcf6f8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--canvas);
+            color: var(--ink);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: var(--maroon);
+            border-bottom: 3px solid #d9a9b8;
+            box-shadow: 0 3px 12px rgb(63 11 27 / 12%);
+        }
+
+        .site-header .container,
+        main > .container,
+        .site-footer .container { max-width: 1440px; }
+
+        .teacher-form-page main > .teacher-form-page-content { max-width: 1440px; }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: .7rem;
+            padding: .85rem 0;
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: .02em;
+            text-decoration: none;
+        }
+
+        .brand:hover { color: var(--pink); }
+        .teacher-form-page .brand { font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; }
+        .teacher-form-page .brand-mark { display: none; }
+
+        .brand-mark {
+            display: grid;
+            width: 2.25rem;
+            height: 2.25rem;
+            place-items: center;
+            border-radius: 50%;
+            background: #f4dce4;
+            color: var(--maroon);
+            font-weight: 800;
+        }
+
+        .header-actions { display: flex; align-items: center; gap: .7rem; }
+        .header-note {
+            color: #f8e9ee;
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .exit-link { padding: .4rem .8rem; }
+
+        main { flex: 1; padding-bottom: 5rem; }
+        main > .container { padding-top: 0; }
+        main > .container.mt-4 { margin-top: 1.25rem !important; }
+
+        h2 {
+            margin-bottom: 1.25rem;
+            color: var(--maroon);
+            font-size: clamp(1.7rem, 3vw, 2.2rem);
+            font-weight: 700;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1.5rem;
+            margin-bottom: 1.4rem;
+        }
+        .form-page-heading { align-items: center; }
+        .page-heading-actions { display: flex; align-items: center; gap: .6rem; }
+        .eyebrow {
+            margin-bottom: .4rem;
+            color: var(--maroon-soft);
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+        }
+        .page-heading h1 {
+            margin: 0;
+            color: var(--maroon);
+            font-size: clamp(1.9rem, 4vw, 2.6rem);
+            font-weight: 700;
+        }
+        .page-description { margin: .45rem 0 0; color: var(--muted); }
+        .add-teacher-button { align-self: center; flex-shrink: 0; padding: .7rem 1rem; }
+        .add-teacher-button span { margin-right: .35rem; font-size: 1.1em; }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .summary-card {
+            min-height: 105px;
+            padding: 1rem 1.1rem;
+            border: 1px solid var(--line);
+            border-top: 3px solid var(--maroon);
+            border-radius: .65rem;
+            background: var(--paper);
+        }
+        .summary-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: .82rem;
+            font-weight: 600;
+        }
+        .summary-icon {
+            display: grid;
+            width: 1.9rem;
+            height: 1.9rem;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--pink);
+            color: var(--maroon);
+        }
+        .summary-icon svg {
+            width: 1rem;
+            height: 1rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 1.7;
+        }
+        .summary-card strong {
+            display: block;
+            margin-top: .45rem;
+            color: var(--maroon);
+            font-size: 1.65rem;
+            line-height: 1;
+        }
+        .summary-card p { margin: .35rem 0 0; color: var(--muted); font-size: .75rem; }
+
+        .filter-panel {
+            display: grid;
+            grid-template-columns: minmax(220px, 1.5fr) minmax(150px, 1fr) auto;
+            align-items: center;
+            gap: .65rem;
+            margin: 0 0 1rem !important;
+            padding: .85rem !important;
+            border: 1px solid var(--line) !important;
+            border-radius: .65rem !important;
+            background: var(--paper) !important;
+            box-shadow: none !important;
+        }
+        .filter-actions { display: flex; gap: .5rem; }
+        .filter-search { position: relative; }
+        .filter-search svg {
+            position: absolute;
+            top: 50%;
+            left: .9rem;
+            z-index: 1;
+            width: 1rem;
+            height: 1rem;
+            transform: translateY(-50%);
+            fill: none;
+            stroke: var(--muted);
+            stroke-linecap: round;
+            stroke-width: 1.8;
+        }
+        .filter-search .form-control { padding-left: 2.45rem; }
+        .filter-panel .form-control,
+        .filter-panel .form-select {
+            min-height: 2.65rem;
+            border-radius: .45rem;
+            background-color: var(--paper);
+        }
+        .filter-actions .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+            min-height: 2.65rem;
+            padding: 0 1rem;
+        }
+        .filter-actions svg {
+            width: .9rem;
+            height: .9rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 1.8;
+        }
+
+        .records-panel {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: .65rem;
+            background: var(--paper);
+        }
+        .records-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1rem 1.2rem;
+            background: var(--pink-light);
+        }
+        .records-heading h2 { margin: 0; color: var(--maroon); font-size: 1.05rem; font-weight: 700; }
+        .records-heading p { margin: .25rem 0 0; color: var(--muted); font-size: .8rem; }
+        .page-status { color: var(--muted); font-size: .8rem; }
+
+        .table-responsive { overflow-x: auto; overflow-y: hidden; background: var(--paper); }
+        .table { margin-bottom: 0; color: var(--ink); font-size: .84rem; vertical-align: middle; }
+        .table > :not(caption) > * > * { padding: .7rem .85rem; border: 0; }
+        .table thead th {
+            padding-top: .7rem;
+            padding-bottom: .7rem;
+            background: var(--pink);
+            color: var(--maroon);
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--line) !important;
+        }
+        .table tbody > tr > * { background: var(--paper); color: var(--ink); }
+        .table tbody tr:not(:last-child) > * { border-bottom: 1px solid #f2e8ec; }
+        .table tbody tr:hover > * { background: var(--pink-light); }
+        .teacher-id-cell { color: var(--muted); font-weight: 600; white-space: nowrap; }
+        .action-cell { white-space: nowrap; }
+        .empty-state { padding: 2.5rem !important; color: var(--muted) !important; text-align: center; }
+
+        form:not(.row) {
+            padding: 1.4rem;
+            border: 1px solid var(--line);
+            border-radius: .65rem;
+            background: var(--paper);
+            box-shadow: none;
+        }
+        form:not(.row) label { margin-bottom: .4rem; font-weight: 600; }
+        .form-control, .form-select {
+            border-color: var(--line);
+            border-radius: .45rem;
+            color: var(--ink);
+        }
+        .teacher-form { max-width: 920px; margin: 0 auto; padding: 1.25rem; }
+        .teacher-form-grid { display: grid; grid-template-columns: 1fr; gap: .9rem; }
+        .form-field label { display: block; margin-bottom: .45rem; color: var(--ink); font-size: .9rem; font-weight: 600; }
+        .required-mark { margin-left: .2rem; color: var(--maroon); }
+        .optional-mark { margin-left: .25rem; color: var(--muted); font-size: .75rem; font-weight: 400; }
+        .teacher-form .form-control, .teacher-form .form-select { min-height: 2.55rem; }
+        .teacher-form-actions { display: flex; gap: .6rem; margin-top: 1.1rem; }
+        .teacher-form-actions .btn-secondary { border: 1px solid var(--line); background: var(--pink); color: var(--maroon); }
+        .teacher-form .errorlist { margin: .35rem 0 0; padding: 0; color: #a51e43; font-size: .8rem; list-style: none; }
+        .delete-summary { padding: 1rem; border-radius: .55rem; background: var(--pink-light); }
+        .delete-summary p { margin: 0 0 .4rem; color: var(--muted); }
+        .delete-summary strong { color: var(--maroon); font-size: 1.05rem; }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--maroon-soft);
+            box-shadow: 0 0 0 .18rem rgb(122 41 66 / 14%);
+        }
+        .form-control, .form-select { transition: border-color .15s ease, box-shadow .15s ease; }
+
+        .btn { border-radius: .45rem; font-weight: 600; transition: background-color .15s ease; }
+        .btn:hover { filter: brightness(.95); }
+        .btn:focus-visible, .page-link:focus-visible { outline: 3px solid #d9a9b8; outline-offset: 2px; box-shadow: none; }
+        .btn-primary, .btn-danger {
+            border-color: var(--maroon);
+            background: var(--maroon);
+            color: #fff;
+        }
+        .btn-primary:hover, .btn-danger:hover {
+            border-color: var(--maroon-dark);
+            background: var(--maroon-dark);
+            color: #fff;
+        }
+        .btn-secondary, .btn-warning {
+            border: 1px solid var(--line);
+            background: var(--pink);
+            color: var(--maroon);
+        }
+        .btn-secondary:hover, .btn-warning:hover {
+            border-color: #d9a9b8;
+            background: #f1dce3;
+            color: var(--maroon-dark);
+        }
+
+        .pagination { margin-top: 1.4rem; }
+        .page-link { border-color: var(--line); color: var(--maroon); }
+        .page-link:hover { background: var(--pink); color: var(--maroon-dark); }
+        .page-item.active .page-link { border-color: var(--maroon); background: var(--maroon); color: #fff; }
+
+        .site-footer {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1020;
+            padding: 1rem 0;
+            border-top: 1px solid var(--line);
+            background: #fff;
+            color: var(--muted);
+            font-size: .82rem;
+            text-align: center;
+        }
+
+        @media (max-width: 767.98px) {
+            .table > :not(caption) > * > * { padding: .7rem; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .summary-card { min-height: 0; }
+            .filter-panel { grid-template-columns: 1fr 1fr; }
+            .filter-search, .filter-actions { grid-column: 1 / -1; }
+        }
+        @media (max-width: 575.98px) {
+            .header-note { display: none; }
+            .brand { gap: .55rem; font-size: .9rem; }
+            .brand-mark { width: 2rem; height: 2rem; }
+            .page-heading { align-items: flex-start; flex-direction: column; gap: .8rem; }
+            .add-teacher-button { align-self: flex-start; }
+            .form-page-heading { align-items: flex-start; }
+            .page-heading-actions { width: 100%; flex-wrap: wrap; }
+            .teacher-form { padding: 1rem; }
+            .filter-panel { grid-template-columns: 1fr; }
+            .filter-search, .filter-actions { grid-column: auto; }
+            .filter-actions .btn { flex: 1; }
+        }
+
+        /* MAROON THEME WITH A PLAIN WHITE PAGE BACKGROUND */
+        :root {
+            --maroon: #641C32;
+            --maroon-dark: #451323;
+            --maroon-soft: #8B2946;
+            --pink: #F1F1F1;
+            --pink-light: #F8F8F8;
+            --ink: #34232A;
+            --muted: #756A6D;
+            --line: #E3E0E1;
+            --paper: #FFFFFF;
+            --canvas: #FFFFFF;
+            --soft-gray: #F1F1F1;
+            --charcoal: #451323;
+        }
+        body { background: #F7F4F5 !important; color: var(--ink); }
+        .site-header {
+            background: var(--maroon) !important;
+            border-bottom: 3px solid var(--maroon-soft) !important;
+            box-shadow: 0 3px 12px rgb(69 19 35 / 12%);
+        }
+        .site-header::before { background: var(--maroon-soft) !important; }
+        .site-header::after { display: none; }
+        .brand, .brand:hover { color: #FFFFFF !important; }
+        .brand-mark {
+            border: 0 !important;
+            border-radius: 50% !important;
+            background: #FFFFFF !important;
+            color: var(--maroon) !important;
+            box-shadow: none !important;
+        }
+        .header-note { color: #F8E9EE !important; }
+        h2, .page-heading h1, .records-heading h2,
+        .summary-card strong, .delete-summary strong { color: var(--maroon) !important; }
+        .eyebrow { color: var(--maroon-soft) !important; }
+        .summary-card, .filter-panel, .records-panel, form:not(.row),
+        .records-heading, .table-responsive, .table tbody > tr > *,
+        .table thead th { background: #FFFFFF !important; }
+        .summary-card { border: 1px solid var(--line) !important; border-top: 3px solid var(--maroon) !important; box-shadow: none !important; }
+        .summary-icon { background: #F1F1F1 !important; color: var(--maroon) !important; }
+        .filter-panel { border: 1px solid var(--line) !important; box-shadow: none !important; }
+        .records-panel { border: 1px solid var(--line) !important; box-shadow: none !important; }
+        .records-heading { background: #F8F8F8 !important; }
+        .table thead th { background: #F1F1F1 !important; color: var(--maroon) !important; border-bottom: 1px solid var(--line) !important; }
+        .table tbody tr:not(:last-child) > * { border-bottom: 1px solid #EEEEEE !important; }
+        .table tbody tr:hover > * { background: #F8F8F8 !important; }
+        .form-control:focus, .form-select:focus { border-color: var(--maroon-soft) !important; box-shadow: 0 0 0 .18rem rgb(139 41 70 / 14%) !important; }
+        .btn-primary, .btn-danger, .page-item.active .page-link {
+            border-color: var(--maroon) !important; background: var(--maroon) !important; color: #FFFFFF !important;
+        }
+        .btn-primary:hover, .btn-danger:hover, .page-item.active .page-link:hover {
+            border-color: var(--maroon-dark) !important; background: var(--maroon-dark) !important; color: #FFFFFF !important;
+        }
+        .btn-secondary, .btn-warning, .teacher-form-actions .btn-secondary, .student-form-actions .btn-secondary {
+            border: 1px solid var(--line) !important; background: #F1F1F1 !important; color: var(--maroon) !important;
+        }
+        .btn-secondary:hover, .btn-warning:hover { border-color: #C9AAB4 !important; background: #E8E4E5 !important; color: var(--maroon-dark) !important; }
+        .page-link { border-color: var(--line) !important; color: var(--maroon) !important; }
+        .page-link:hover { background: #F1F1F1 !important; color: var(--maroon-dark) !important; }
+        .site-footer { background: #FFFFFF !important; border-top: 1px solid var(--line) !important; color: var(--muted) !important; box-shadow: none !important; }
+        main { padding-bottom: 5rem; }
+        .summary-card, .filter-panel, .records-panel, .teacher-form {
+            border-radius: 1rem !important;
+            box-shadow: 0 12px 32px rgb(69 19 35 / 6%) !important;
+        }
+        .summary-card { transition: transform .18s ease, box-shadow .18s ease; }
+        .summary-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgb(69 19 35 / 10%) !important; }
+        .table-responsive { border-radius: 0 0 1rem 1rem; }
+        .btn { border-radius: .65rem; font-weight: 600; }
+        :root {
+            --maroon: #a31332; --maroon-dark: #730d25; --maroon-soft: #d23b59;
+            --pink: #fff0f3; --pink-light: #fff8f9; --ink: #421522;
+            --muted: #76505a; --line: rgb(161 32 60 / 18%); --canvas: #fff5f6;
+        }
+        body { background: radial-gradient(ellipse at 15% 10%, #ffe0e6, transparent 38rem), radial-gradient(ellipse at 90% 55%, #ffe9ed, transparent 34rem), #fff8f8 !important; }
+        .site-header { background: rgb(115 13 37 / 88%) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid rgb(255 255 255 / 24%) !important; }
+        .summary-card, .filter-panel, .records-panel, .teacher-form { background: rgb(255 255 255 / 72%) !important; border: 1px solid rgb(255 255 255 / 88%) !important; box-shadow: 0 16px 42px rgb(115 13 37 / 10%), inset 0 1px rgb(255 255 255 / 90%) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+        .summary-card { border-top: 3px solid var(--maroon-soft) !important; }
+        .records-heading, .table thead th { background: rgb(255 240 243 / 88%) !important; }
+        .table tbody > tr > *, .table-responsive { background: transparent !important; }
+        .table tbody tr:hover > * { background: rgb(255 232 237 / 78%) !important; }
+        .btn-primary, .btn-danger, .page-item.active .page-link { background: linear-gradient(135deg, #bd2444, #850f2d) !important; border-color: #9d1938 !important; color: #fff !important; box-shadow: 0 5px 14px rgb(157 25 56 / 20%); }
+        .btn-primary:hover, .btn-danger:hover { background: linear-gradient(135deg, #a71939, #690b22) !important; transform: translateY(-1px); }
+        .btn-secondary, .btn-warning { background: rgb(255 255 255 / 72%) !important; border-color: rgb(157 25 56 / 20%) !important; color: var(--maroon) !important; }
+        .btn:focus-visible, .page-link:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgb(210 59 89 / 45%); outline-offset: 2px; }
+        .form-control, .form-select { background: rgb(255 255 255 / 78%); border-color: var(--line); color: var(--ink); }
+        .site-footer { background: rgb(255 255 255 / 70%) !important; backdrop-filter: blur(14px); }
+        @media (max-width: 575.98px) { .site-footer { position: static; } }
+
+        /* Frosted glass refresh */
+        :root { --maroon: #791b3c; --maroon-dark: #54102a; --maroon-soft: #b74a6b; --ink: #311925; --muted: #755d6a; --line: rgb(128 35 67 / 15%); }
+        body {
+            background: radial-gradient(ellipse at 6% 4%, rgb(255 210 224 / 82%), transparent 32rem), radial-gradient(ellipse at 96% 26%, rgb(225 214 255 / 70%), transparent 30rem), radial-gradient(ellipse at 55% 100%, rgb(255 231 212 / 75%), transparent 36rem), #fff8fb !important;
+            background-attachment: fixed !important;
+        }
+        .site-header { background: rgb(74 17 42 / 78%) !important; border-bottom: 1px solid rgb(255 255 255 / 28%) !important; box-shadow: 0 12px 32px rgb(66 18 41 / 15%) !important; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+        .brand-mark { background: rgb(255 255 255 / 92%) !important; box-shadow: 0 4px 14px rgb(38 7 22 / 16%) !important; }
+        .summary-card, .filter-panel, .records-panel, .teacher-form {
+            background: rgb(255 255 255 / 62%) !important; border: 1px solid rgb(255 255 255 / 82%) !important;
+            box-shadow: 0 18px 48px rgb(88 29 53 / 10%), inset 0 1px rgb(255 255 255 / 86%) !important;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        }
+        .summary-card { border-top: 3px solid rgb(183 74 107 / 70%) !important; }
+        .summary-card:hover { box-shadow: 0 23px 54px rgb(88 29 53 / 15%), inset 0 1px #fff !important; }
+        .filter-panel { background: rgb(255 255 255 / 55%) !important; }
+        .records-panel { overflow: hidden; }
+        .records-heading, .table thead th { background: rgb(255 244 248 / 76%) !important; }
+        .table-responsive, .table tbody > tr > * { background: transparent !important; }
+        .table tbody tr:hover > * { background: rgb(255 232 239 / 56%) !important; }
+        .form-control, .form-select { background-color: rgb(255 255 255 / 74%) !important; border-color: rgb(128 35 67 / 16%) !important; box-shadow: inset 0 1px 2px rgb(56 15 34 / 3%); }
+        .form-control:focus, .form-select:focus { background-color: rgb(255 255 255 / 94%) !important; border-color: var(--maroon-soft) !important; box-shadow: 0 0 0 .22rem rgb(183 74 107 / 16%) !important; }
+        .btn-primary, .btn-danger, .page-item.active .page-link { background: linear-gradient(135deg, #a62e55, #6e1838) !important; border-color: rgb(110 24 56 / 60%) !important; box-shadow: 0 7px 18px rgb(110 24 56 / 20%), inset 0 1px rgb(255 255 255 / 18%); }
+        .btn-secondary, .btn-warning { background: rgb(255 255 255 / 64%) !important; border-color: rgb(128 35 67 / 17%) !important; box-shadow: inset 0 1px rgb(255 255 255 / 90%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .site-footer { background: rgb(255 255 255 / 56%) !important; border-top: 1px solid rgb(255 255 255 / 80%) !important; box-shadow: 0 -8px 30px rgb(88 29 53 / 5%) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+        @media (prefers-reduced-transparency: reduce) { .summary-card, .filter-panel, .records-panel, .teacher-form, .site-footer { backdrop-filter: none; background: #fff !important; } }
+    </style>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'teacher_list' %}">
+                <span class="brand-mark" aria-hidden="true">T</span>
+                <span>TEACHER MANAGEMENT SYSTEM</span>
+            </a>
+            <div class="header-actions">
+                <span class="header-note">Teacher Portal</span>
+                <a class="btn btn-secondary exit-link" href="/">Exit</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">Copyright &copy; JSC_Django 2026</div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

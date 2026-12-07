@@ -1,0 +1,55 @@
+{% extends 'students/base.html' %}
+
+{% block body_class %}student-form-page student-delete-page{% endblock %}
+
+{% block content %}
+<div class="container mt-4 student-form-page-content">
+    <section class="page-heading form-page-heading">
+        <div>
+            <p class="eyebrow">STUDENT DIRECTORY</p>
+            <h1>Delete Student</h1>
+            <p class="page-description">Confirm that you want to remove this student record.</p>
+        </div>
+        <div class="page-heading-actions">
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">Back to List</a>
+        </div>
+    </section>
+
+    <form id="delete-student-form" class="student-form" method="POST">
+        {% csrf_token %}
+
+        <div class="delete-summary">
+            <span class="delete-icon" aria-hidden="true">!</span>
+            <span class="delete-eyebrow">PERMANENT ACTION</span>
+            <h2>Delete this student?</h2>
+            <p>This will remove the student record from your directory.</p>
+            <div class="delete-record"><span class="delete-record-id">{{ student.student_id }}</span><strong>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</strong></div>
+        </div>
+
+        <div class="student-form-actions">
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Delete student</button>
+        </div>
+    </form>
+</div>
+<style>
+.student-delete-page { background: radial-gradient(ellipse at 8% 4%, #67213b 0, transparent 34rem), radial-gradient(ellipse at 95% 60%, #4d132d 0, transparent 30rem), linear-gradient(145deg, #210611, #35091c 58%, #260713) !important; background-attachment: fixed !important; }
+.student-delete-page main { display: flex; align-items: center; }
+.student-delete-page main > .student-form-page-content { width: calc(100% - 2rem); max-width: 900px; margin-inline: auto; }
+.student-delete-page .page-heading h1 { color: #fff8fa !important; }
+.student-delete-page .eyebrow { color: #e4aabd !important; }
+.student-delete-page .page-description { color: #dfc1cc; }
+.student-delete-page .student-form { width: min(100%, 600px); margin: 1rem auto 2rem; padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid rgb(255 255 255 / 76%) !important; border-radius: 1.2rem !important; background: rgb(255 255 255 / 89%) !important; box-shadow: 0 22px 54px rgb(10 2 6 / 22%), inset 0 1px #fff !important; text-align: center; backdrop-filter: blur(20px); }
+.student-delete-page .delete-summary { padding: 0; background: transparent; }
+.student-delete-page .delete-icon { display: grid; width: 3rem; height: 3rem; margin: 0 auto .8rem; place-items: center; border: 1px solid rgb(159 44 70 / 20%); border-radius: 1rem; background: #f8e7ec; color: #8d2949; font-size: 1.5rem; font-weight: 800; }
+.student-delete-page .delete-eyebrow { color: #9a3c59; font-size: .65rem; font-weight: 800; letter-spacing: .14em; }
+.student-delete-page .delete-summary h2 { margin: .3rem 0; color: #351321 !important; font-size: 1.45rem; }
+.student-delete-page .delete-summary > p { margin: 0 0 1rem; color: #755c66; font-size: .9rem; }
+.student-delete-page .delete-record { display: flex; align-items: center; justify-content: center; gap: .65rem; padding: .9rem; border: 1px solid rgb(74 13 37 / 10%); border-radius: .8rem; background: rgb(248 237 241 / 85%); color: #351321; }
+.student-delete-page .delete-record-id { padding: .28rem .5rem; border-radius: 999px; background: #ead3dc; color: #67213b; font-size: .68rem; font-weight: 800; }
+.student-delete-page .delete-record strong { color: #351321; font-size: .95rem; }
+.student-delete-page .student-form-actions { justify-content: center; margin-top: 1.1rem; }
+.student-delete-page .btn { min-width: 120px; padding: .58rem .9rem; font-size: .88rem; }
+@media (max-width: 575.98px) { .student-delete-page main { align-items: flex-start; } .student-delete-page main > .student-form-page-content { width: calc(100% - 1.25rem); } .student-delete-page .delete-record { align-items: flex-start; flex-direction: column; gap: .4rem; } .student-delete-page .student-form-actions { flex-direction: column-reverse; } .student-delete-page .btn { width: 100%; } }
+</style>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'teachers/base.html' %}
+
+{% block body_class %}teacher-form-page{% endblock %}
+
+{% block content %}
+<div class="container mt-4 teacher-form-page-content">
+    <section class="page-heading form-page-heading">
+        <div>
+            <p class="eyebrow">TEACHER DIRECTORY</p>
+            <h1>{{ title|default:"Add Teacher" }}</h1>
+            <p class="page-description">{% if title == "Update Teacher" %}Update the teacher details below.{% else %}Fill in the details below to create a teacher record.{% endif %}</p>
+        </div>
+        <div class="page-heading-actions">
+            <a href="{% url 'teacher_list' %}" class="btn btn-secondary">Back to List</a>
+        </div>
+    </section>
+
+    <form id="teacher-form" class="teacher-form" method="POST">
+        {% csrf_token %}
+        <div class="teacher-form-grid">
+            <div class="form-field">
+                <label for="teacher-id">Teacher ID<span class="required-mark">*</span></label>
+                <input id="teacher-id" class="form-control" value="{{ next_teacher_id }}" readonly aria-describedby="teacher-id-hint">
+                <p class="form-text" id="teacher-id-hint">{% if title == "Update Teacher" %}Teacher ID cannot be changed.{% else %}Automatically assigned; the next available ID is shown.{% endif %}</p>
+            </div>
+            <div class="form-field">
+                <label for="{{ form.first_name.id_for_label }}">First Name<span class="required-mark">*</span></label>
+                {{ form.first_name }}{{ form.first_name.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.last_name.id_for_label }}">Last Name<span class="required-mark">*</span></label>
+                {{ form.last_name }}{{ form.last_name.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.email.id_for_label }}">Email<span class="required-mark">*</span></label>
+                {{ form.email }}{{ form.email.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.department.id_for_label }}">Department<span class="required-mark">*</span></label>
+                {{ form.department }}{{ form.department.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.contact_number.id_for_label }}">Contact Number <span class="optional-mark">Optional</span></label>
+                {{ form.contact_number }}{{ form.contact_number.errors }}
+            </div>
+        </div>
+        {{ form.non_field_errors }}
+        <div class="teacher-form-actions">
+            <button type="submit" class="btn btn-primary">{% if title == "Update Teacher" %}Update Teacher{% else %}Save Teacher{% endif %}</button>
+            <a href="{% url 'teacher_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+<style>
+    .teacher-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem 1rem; }
+    .teacher-form .form-text { margin: .35rem 0 0; color: var(--muted); font-size: .78rem; }
+    .teacher-form-page { background: radial-gradient(ellipse at 8% 4%, #67213b 0, transparent 34rem), radial-gradient(ellipse at 95% 60%, #4d132d 0, transparent 30rem), linear-gradient(145deg, #210611, #35091c 58%, #260713) !important; background-attachment: fixed !important; }
+    .teacher-form-page:not(.teacher-delete-page) main { display: flex; align-items: center; }
+    .teacher-form-page main > .teacher-form-page-content { width: min(100% - 2rem, 1060px); max-width: 1060px; margin-inline: auto; padding-top: 1rem; }
+    .teacher-form-page .page-heading { margin: 0 auto 1.25rem; padding: .25rem 0; }
+    .teacher-form-page .page-heading h1 { color: #fff8fa !important; }
+    .teacher-form-page .eyebrow { color: #e4aabd !important; }
+    .teacher-form-page .page-description { color: #dfc1cc; }
+    .teacher-form-page .teacher-form { max-width: none; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid rgb(255 255 255 / 76%) !important; border-radius: 1.2rem !important; background: rgb(255 255 255 / 88%) !important; box-shadow: 0 22px 54px rgb(10 2 6 / 22%), inset 0 1px #fff !important; backdrop-filter: blur(20px); }
+    .teacher-form-page .teacher-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.4rem; }
+    .teacher-form-page .form-field label { color: #3e1525; font-size: .83rem; font-weight: 750; }
+    .teacher-form-page .required-mark { color: #8c2347; }
+    .teacher-form-page .optional-mark, .teacher-form-page .form-text { color: #816773; }
+    .teacher-form-page .form-control, .teacher-form-page .form-select { min-height: 2.9rem; border: 1px solid rgb(85 20 46 / 17%) !important; border-radius: .7rem !important; background: rgb(255 255 255 / 94%) !important; color: #311925; }
+    .teacher-form-page .form-control:focus, .teacher-form-page .form-select:focus { border-color: #8d2949 !important; box-shadow: 0 0 0 .22rem rgb(141 41 73 / 14%) !important; }
+    .teacher-form-page .teacher-form input[readonly] { background: #f7edf1 !important; color: #65213a; }
+    .teacher-form-page .errorlist { margin: .35rem 0 0; padding: 0; color: #a51e43; font-size: .78rem; list-style: none; }
+    .teacher-form-page .teacher-form-actions { justify-content: flex-end; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgb(85 20 46 / 10%); }
+    .teacher-form-page .page-heading-actions .btn { min-height: 2.55rem; padding: .62rem .9rem; }
+    @media (max-width: 575.98px) { .teacher-form-page:not(.teacher-delete-page) main { align-items: flex-start; } .teacher-form-page main > .teacher-form-page-content { width: calc(100% - 1.25rem); padding-top: .5rem; } .teacher-form-page .teacher-form-grid { grid-template-columns: 1fr; gap: .9rem; } .teacher-form-page .page-heading-actions { display: grid; grid-template-columns: 1fr 1fr; } .teacher-form-page .page-heading-actions .btn { text-align: center; } .teacher-form-page .teacher-form-actions > * { flex: 1; text-align: center; } }
+</style>
+{% endblock %}

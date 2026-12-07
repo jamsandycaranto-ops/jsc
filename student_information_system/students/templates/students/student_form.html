@@ -1,0 +1,95 @@
+{% extends 'students/base.html' %}
+
+{% block body_class %}student-form-page{% endblock %}
+
+{% block content %}
+<div class="container mt-4 student-form-page-content">
+    <section class="page-heading form-page-heading">
+        <div>
+            <p class="eyebrow">STUDENT DIRECTORY</p>
+            <h1>{{ title|default:"Add Student" }}</h1>
+            <p class="page-description">
+                {% if title == "Update Student" %}
+                    Update the student details below.
+                {% else %}
+                    Fill in the details below to register a new student.
+                {% endif %}
+            </p>
+        </div>
+        <div class="page-heading-actions">
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">Back to List</a>
+        </div>
+    </section>
+
+    <form id="student-form" class="student-form" method="POST">
+        {% csrf_token %}
+
+        <div class="student-form-grid">
+            <div class="form-field">
+                <label for="{{ form.last_name.id_for_label }}">Last Name<span class="required-mark">*</span></label>
+                {{ form.last_name }}
+                {{ form.last_name.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.first_name.id_for_label }}">First Name<span class="required-mark">*</span></label>
+                {{ form.first_name }}
+                {{ form.first_name.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.middle_name.id_for_label }}">Middle Name <span class="optional-mark">Optional</span></label>
+                {{ form.middle_name }}
+                {{ form.middle_name.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.age.id_for_label }}">Age<span class="required-mark">*</span></label>
+                {{ form.age }}
+                {{ form.age.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.course.id_for_label }}">Course<span class="required-mark">*</span></label>
+                {{ form.course }}
+                {{ form.course.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.email.id_for_label }}">Email<span class="required-mark">*</span></label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.year_level.id_for_label }}">Year Level<span class="required-mark">*</span></label>
+                {{ form.year_level }}
+                {{ form.year_level.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.student_id.id_for_label }}">Student ID<span class="required-mark">*</span></label>
+                {{ form.student_id }}
+                {{ form.student_id.errors }}
+            </div>
+        </div>
+        <div class="student-form-actions">
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Student</button>
+        </div>
+    </form>
+</div>
+<style>
+    .student-form-page { background: radial-gradient(ellipse at 8% 4%, #67213b 0, transparent 34rem), radial-gradient(ellipse at 95% 60%, #4d132d 0, transparent 30rem), linear-gradient(145deg, #210611, #35091c 58%, #260713) !important; background-attachment: fixed !important; }
+    .student-form-page:not(.student-delete-page) main { display: flex; align-items: center; }
+    .student-form-page main > .student-form-page-content { width: min(100% - 2rem, 1060px); max-width: 1060px; margin-inline: auto; padding-top: 1rem; }
+    .student-form-page .page-heading { margin: 0 auto 1.25rem; padding: .25rem 0; }
+    .student-form-page .page-heading h1 { color: #fff8fa !important; }
+    .student-form-page .eyebrow { color: #e4aabd !important; }
+    .student-form-page .page-description { color: #dfc1cc; }
+    .student-form-page .student-form { max-width: none; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid rgb(255 255 255 / 76%) !important; border-radius: 1.2rem !important; background: rgb(255 255 255 / 88%) !important; box-shadow: 0 22px 54px rgb(10 2 6 / 22%), inset 0 1px #fff !important; backdrop-filter: blur(20px); }
+    .student-form-page .student-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.4rem; }
+    .student-form-page .form-field label { color: #3e1525; font-size: .83rem; font-weight: 750; }
+    .student-form-page .required-mark { color: #8c2347; }
+    .student-form-page .optional-mark { color: #816773; }
+    .student-form-page .form-control, .student-form-page .form-select { min-height: 2.9rem; border: 1px solid rgb(85 20 46 / 17%) !important; border-radius: .7rem !important; background: rgb(255 255 255 / 94%) !important; color: #311925; }
+    .student-form-page .form-control:focus, .student-form-page .form-select:focus { border-color: #8d2949 !important; box-shadow: 0 0 0 .22rem rgb(141 41 73 / 14%) !important; }
+    .student-form-page .errorlist { margin: .35rem 0 0; padding: 0; color: #a51e43; font-size: .78rem; list-style: none; }
+    .student-form-page .page-heading-actions .btn { min-height: 2.55rem; padding: .62rem .9rem; }
+    .student-form-page .student-form-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgb(85 20 46 / 10%); }
+    @media (max-width: 575.98px) { .student-form-page:not(.student-delete-page) main { align-items: flex-start; } .student-form-page main > .student-form-page-content { width: calc(100% - 1.25rem); padding-top: .5rem; } .student-form-page .student-form-grid { grid-template-columns: 1fr; gap: .9rem; } .student-form-page .student-form-actions > * { flex: 1; text-align: center; } }
+</style>
+{% endblock %}
