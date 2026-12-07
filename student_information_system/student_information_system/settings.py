@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os as jsc_os
 import sys as jsc_sys
 from pathlib import Path
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,12 +24,18 @@ jsc_sys.path.insert(0, str(BASE_DIR.parent / 'teacher_information_system'))
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-fsp%kim=smc!-$4hdxkpd-o3)zzku&nw50xy$rx^68afw2je2c'
+DEBUG = jsc_os.environ.get('DEBUG', 'False').lower() == 'true'
+SECRET_KEY = jsc_os.environ.get(
+    'SECRET_KEY',
+    'django-insecure-fsp%kim=smc!-$4hdxkpd-o3)zzku&nw50xy$rx^68afw2je2c' if DEBUG else '',
+)
+if not SECRET_KEY:
+    raise RuntimeError('Set SECRET_KEY in the environment when DEBUG is disabled.')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [host.strip() for host in jsc_os.environ.get('ALLOWED_HOSTS', '').split(',') if host.strip()]
+render_hostname = jsc_os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if render_hostname:
+    ALLOWED_HOSTS.append(render_hostname)
 
 
 # Application definition
@@ -49,6 +56,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -91,6 +99,12 @@ DATABASES = {
         'PORT': jsc_os.environ.get('DB_PORT', '5432'),
     }
 }
+if jsc_os.environ.get('DATABASE_URL'):
+    DATABASES['default'] = dj_database_url.parse(
+        jsc_os.environ['DATABASE_URL'],
+        conn_max_age=600,
+        ssl_require=not DEBUG,
+    )
 
 
 # Password validation
@@ -128,6 +142,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
 
 
 # Email
